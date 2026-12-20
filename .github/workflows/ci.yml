@@ -10,3 +10,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -r backend/requirements.txt
       - run: cd backend && pytest
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd frontend && npm ci && npm run build

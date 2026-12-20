@@ -27,6 +27,14 @@ uvicorn app.main:app --reload
 ```
 Open http://localhost:8000/docs for the API documentation.
 
+## Quick start (frontend)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open http://localhost:5173 (backend must be running on port 8000).
+
 ## Run with Docker
 ```bash
 cp .env.example .env
