@@ -13,6 +13,7 @@ from .morphology import plural
 from .seed import seed
 from .sm2 import CardState, review
 from .morphology import FORMS, fold
+from .content import router as content_router
 
 
 @asynccontextmanager
@@ -30,6 +31,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(content_router)
 
 
 def _card_out(c: models.Card) -> dict:
