@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 
 const API = "http://localhost:8000";
@@ -165,9 +165,9 @@ export default function App() {
       <h1>Kyrgyz Learn</h1>
       <div className="row">
         <button className={tab === "cards" ? "on" : ""} onClick={() => setTab("cards")}>Flashcards</button>
-        <button className={tab === "plural" ? "on" : ""} onClick={() => setTab("plural")}>Plural exercise</button>
+        <button className={tab === "plural" ? "on" : ""} onClick={() => setTab("plural")}>Exercises</button>
       </div>
-      {tab === "cards" ? <Flashcards /> : <PluralExercise />}
+      {tab === "cards" ? <Flashcards /> : <FormExercise />}
     </main>
   );
 }
