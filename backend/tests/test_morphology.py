@@ -14,6 +14,7 @@ from app.morphology import FORMS, fold, plural
     ("genitive", "көз", "көздүн"), ("genitive", "эне", "эненин"), ("genitive", "ата", "атанын"),
     ("accusative", "суу", "сууну"), ("accusative", "үй", "үйдү"), ("accusative", "китеп", "китепти"),
     ("accusative", "көз", "көздү"), ("accusative", "эне", "энени"), ("accusative", "ата", "атаны"),
+    ("genitive", "кыз", "кыздын"), ("accusative", "айыл", "айылды"),
 ])
 def test_forms(kind, word, expected):
     assert FORMS[kind][1](word) == expected
