@@ -12,6 +12,7 @@ from .db import Base, SessionLocal, engine, get_db
 from .morphology import plural
 from .seed import seed
 from .sm2 import CardState, review
+from .morphology import FORMS, fold
 
 
 @asynccontextmanager
@@ -92,22 +93,31 @@ def stats(db: Session = Depends(get_db)) -> dict:
     }
 
 
-@app.get("/exercises/plural")
-def plural_exercise(db: Session = Depends(get_db)) -> dict:
-    cards = db.query(models.Card).all()
-    c = random.choice(cards)
-    return {"word": c.kg, "meaning": c.en}
+@app.get("/exercises/form")
+def form_exercise(kind: str = "plural", db: Session = Depends(get_db)) -> dict:
+    if kind not in FORMS:
+        raise HTTPException(422, "Unknown form")
+    c = random.choice(db.query(models.Card).all())
+    return {"kind": kind, "label": FORMS[kind][0], "word": c.kg, "meaning": c.en}
 
 
-class PluralCheck(BaseModel):
+class FormCheck(BaseModel):
+    kind: str
     word: str
     answer: str
 
 
-@app.post("/exercises/plural/check")
-def plural_check(body: PluralCheck) -> dict:
+@app.post("/exercises/form/check")
+def form_check(body: FormCheck) -> dict:
+    if body.kind not in FORMS:
+        raise HTTPException(422, "Unknown form")
     try:
-        expected = plural(body.word)
+        expected = FORMS[body.kind][1](body.word)
     except ValueError as e:
         raise HTTPException(422, str(e))
-    return {"correct": body.answer.strip().lower() == expected, "expected": expected}
+    answer = body.answer.strip().lower()
+    correct = answer == expected
+    almost = (not correct) and fold(answer) == fold(expected)
+    stem = body.word.strip().lower()
+    return {"correct": correct, "almost": almost, "expected": expected,
+            "stem": stem, "suffix": expected[len(stem):]}

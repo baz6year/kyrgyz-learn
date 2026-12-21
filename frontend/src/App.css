@@ -8,3 +8,4 @@ main{max-width:520px;margin:40px auto;padding:0 16px;font-family:system-ui,sans-
 button{padding:10px 16px;border-radius:8px;border:1px solid #1e2a4a;background:#fff;cursor:pointer;font-size:16px}
 button.on{background:#1e2a4a;color:#fff}
 input{font-size:20px;padding:8px;width:80%;text-align:center}
+.kinds{flex-wrap:wrap}

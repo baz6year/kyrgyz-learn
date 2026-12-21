@@ -18,10 +18,12 @@ def test_review_flow_and_exercise():
         assert client.post("/cards/999/review", json={"quality": 3}).status_code == 404
         assert client.post(f"/cards/{first['id']}/review", json={"quality": 9}).status_code == 422
 
-        ex = client.get("/exercises/plural").json()
-        res = client.post("/exercises/plural/check",
-                          json={"word": "китеп", "answer": "китептер"}).json()
-        assert "word" in ex and res["correct"] is True
-        bad = client.post("/exercises/plural/check",
-                          json={"word": "китеп", "answer": "китепллар"}).json()
-        assert bad["correct"] is False and bad["expected"] == "китептер"
+        ex = client.get("/exercises/form?kind=dative").json()
+        assert ex["kind"] == "dative" and "word" in ex
+        ok = client.post("/exercises/form/check",
+                         json={"kind": "plural", "word": "китеп", "answer": "китептер"}).json()
+        assert ok["correct"] is True and ok["suffix"] == "тер"
+        near = client.post("/exercises/form/check",
+                           json={"kind": "plural", "word": "көз", "answer": "коздор"}).json()
+        assert near["correct"] is False and near["almost"] is True
+        assert client.get("/exercises/form?kind=nope").status_code == 422

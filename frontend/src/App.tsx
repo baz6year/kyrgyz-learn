@@ -58,37 +58,102 @@ function Flashcards() {
   );
 }
 
-function PluralExercise() {
-  const [ex, setEx] = useState<{ word: string; meaning: string } | null>(null);
+type FormResult = {
+  correct: boolean;
+  almost: boolean;
+  expected: string;
+  stem: string;
+  suffix: string;
+};
+type Exercise = { kind: string; label: string; word: string; meaning: string };
+
+const KINDS = [
+  { id: "plural", label: "Plural" },
+  { id: "dative", label: "Dative" },
+  { id: "locative", label: "Locative" },
+  { id: "ablative", label: "Ablative" },
+  { id: "genitive", label: "Genitive" },
+  { id: "accusative", label: "Accusative" },
+];
+
+const SPECIAL = ["ө", "ү", "ң"];
+
+function FormExercise() {
+  const [kind, setKind] = useState("plural");
+  const [ex, setEx] = useState<Exercise | null>(null);
   const [answer, setAnswer] = useState("");
-  const [result, setResult] = useState<{ correct: boolean; expected: string } | null>(null);
+  const [result, setResult] = useState<FormResult | null>(null);
+  const [score, setScore] = useState({ right: 0, total: 0 });
+  const inputRef = useRef<HTMLInputElement>(null);
 
   async function load() {
     setResult(null);
     setAnswer("");
-    setEx(await fetch(`${API}/exercises/plural`).then((r) => r.json()));
+    setEx(await fetch(`${API}/exercises/form?kind=${kind}`).then((r) => r.json()));
+    inputRef.current?.focus();
   }
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [kind]);
 
   async function check() {
-    if (!ex) return;
-    setResult(await fetch(`${API}/exercises/plural/check`, {
+    if (!ex || !answer.trim()) return;
+    const r: FormResult = await fetch(`${API}/exercises/form/check`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ word: ex.word, answer }),
-    }).then((r) => r.json()));
+      body: JSON.stringify({ kind, word: ex.word, answer }),
+    }).then((x) => x.json());
+    setResult(r);
+    setScore((s) => ({ right: s.right + (r.correct ? 1 : 0), total: s.total + 1 }));
   }
 
-  if (!ex) return <p>Loading…</p>;
+  function insert(ch: string) {
+    setAnswer((a) => a + ch);
+    inputRef.current?.focus();
+  }
+
   return (
-    <div className="card">
-      <p className="muted">Write the plural form</p>
-      <div className="word">{ex.word}</div>
-      <p className="muted">{ex.meaning}</p>
-      <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="…" />
-      <div className="row"><button onClick={check}>Check</button><button onClick={load}>Next</button></div>
-      {result && <p className={result.correct ? "ok" : "bad"}>
-        {result.correct ? "Correct!" : `Not quite. Expected: ${result.expected}`}</p>}
+    <div>
+      <div className="row kinds">
+        {KINDS.map((k) => (
+          <button key={k.id} className={kind === k.id ? "on" : ""} onClick={() => setKind(k.id)}>
+            {k.label}
+          </button>
+        ))}
+      </div>
+      {!ex ? <p>Loading…</p> : (
+        <div className="card">
+          <p className="muted">Write the {ex.label} form · score {score.right}/{score.total}</p>
+          <div className="word">{ex.word}</div>
+          <p className="muted">{ex.meaning}</p>
+          <input
+            ref={inputRef}
+            value={answer}
+            disabled={!!result}
+            onChange={(ev) => setAnswer(ev.target.value)}
+            onKeyDown={(ev) => { if (ev.key === "Enter") (result ? load() : check()); }}
+            placeholder="type your answer"
+            autoFocus
+          />
+          {!result && (
+            <div className="row keys">
+              {SPECIAL.map((ch) => <button key={ch} onClick={() => insert(ch)}>{ch}</button>)}
+            </div>
+          )}
+          <div className="row">
+            {!result && <button className="on" onClick={check}>Check</button>}
+            {result && <button className="on" onClick={load}>Next</button>}
+          </div>
+          {result && (
+            <div className={`feedback ${result.correct ? "ok" : result.almost ? "warn" : "bad"}`}>
+              <p className="verdict">
+                {result.correct ? "Correct!" : result.almost
+                  ? "Almost! Check the special letters ө ү ң."
+                  : "Not quite."}
+              </p>
+              <p className="form">{result.stem} + <b>{result.suffix}</b> = <b>{result.expected}</b></p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

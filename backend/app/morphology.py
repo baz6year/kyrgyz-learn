@@ -98,3 +98,20 @@ def accusative(word: str) -> str:
     else:
         consonant = "д"
     return word + consonant + NARROW_HARMONY[last_vowel]
+
+
+_FOLD = str.maketrans({"ө": "о", "ү": "у", "ң": "н"})
+
+
+def fold(text: str) -> str:
+    """Replace the special Kyrgyz letters with their plain look-alikes."""
+    return text.strip().lower().translate(_FOLD)
+
+FORMS = {
+    "plural": ("Plural", plural),
+    "dative": ("Dative (Барыш)", dative),
+    "locative": ("Locative (Жатыш)", locative),
+    "ablative": ("Ablative (Чыгыш)", ablative),
+    "genitive": ("Genitive (Илик)", genitive),
+    "accusative": ("Accusative (Табыш)", accusative),
+}
